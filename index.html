@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SentryAI | Ticket Triage & Routing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1 style="background: linear-gradient(90deg, #6366f1, #22d3ee); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">SentryAI</h1>
+            </div>
+            <nav style="display: flex; flex-direction: column; gap: 0.5rem;" id="mainNav">
+                <div class="nav-item active" data-view="dashboard" style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                    <i data-lucide="layout-dashboard"></i> Dashboard
+                </div>
+                <div class="nav-item" data-view="wiki" style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; color: var(--text-secondary);">
+                    <i data-lucide="book-open"></i> Intelligence Hub
+                </div>
+                <div class="nav-item" data-view="leaderboard" style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; color: var(--text-secondary);">
+                    <i data-lucide="trophy"></i> Leaderboard
+                </div>
+            </nav>
+            <div style="margin-top: auto; display: flex; flex-direction: column; gap: 1rem;">
+                <div class="glass" style="padding: 0.75rem; border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 0.75rem; color: var(--text-secondary);">Live Pulse</span>
+                    <label class="switch">
+                        <input type="checkbox" id="pulseToggle">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div class="glass" style="padding: 0.75rem; border-radius: 12px; display: flex; flex-direction: column; gap: 0.75rem;">
+                    <span style="font-size: 0.75rem; color: var(--text-secondary);">Brand Identity</span>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <div class="theme-dot" style="background: #6366f1;" onclick="setTheme('#6366f1', '#22d3ee')"></div>
+                        <div class="theme-dot" style="background: #ef4444;" onclick="setTheme('#ef4444', '#f97316')"></div>
+                        <div class="theme-dot" style="background: #10b981;" onclick="setTheme('#10b981', '#34d399')"></div>
+                        <div class="theme-dot" style="background: #f59e0b;" onclick="setTheme('#f59e0b', '#fbbf24')"></div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="openTicketModal" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                    <i data-lucide="plus-circle" size="18"></i> New Ticket
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content (Dashboard View) -->
+        <main class="main-content view-content active" id="view-dashboard">
+            <header style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h2>Support Overview</h2>
+                    <p>AI-driven insights for automated ticket management</p>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn" id="exportBtn" style="background: rgba(255,255,255,0.05); border: 1px solid var(--card-border); font-size: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i data-lucide="download" size="14"></i> Export Queue
+                    </button>
+                    <div class="glass" style="padding: 0.5rem 1rem; border-radius: 12px; font-size: 0.875rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="width: 8px; height: 8px; background: #10b981; border-radius: 50%;"></span>
+                        AI Engine: Online
+                    </div>
+                </div>
+            </header>
+
+            <!-- Stats & Analytics -->
+            <section style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+                <div class="stats-grid">
+                    <div class="stat-card glass" style="flex: 1;">
+                        <span class="stat-label">Active Tickets</span>
+                        <span class="stat-value" id="stat-active">0</span>
+                    </div>
+                    <div class="stat-card glass" style="flex: 1;">
+                        <span class="stat-label">Avg Complexity</span>
+                        <span class="stat-value" id="stat-complexity">Low</span>
+                    </div>
+                    <div class="stat-card glass" style="grid-column: span 2; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span class="stat-label">Predictive Forecast (24h)</span>
+                            <span style="font-size: 0.75rem; color: var(--accent-secondary);">Stable Trend</span>
+                        </div>
+                        <div id="forecastChart" style="height: 60px; width: 100%;">
+                            <!-- Forecast SVG -->
+                        </div>
+                    </div>
+                </div>
+                <div class="glass" style="padding: 1.5rem; border-radius: 16px; display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="stat-label">Priority Split</span>
+                        <div style="display: flex; align-items: center; gap: 0.15rem;">
+                            <span style="width: 6px; height: 6px; background: #10b981; border-radius: 50%;"></span> AI Stable
+                        </div>
+                    </div>
+                    <div id="priorityChart" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 100px;">
+                        <!-- SVG Chart will be injected here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ticket List -->
+            <section>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h3>Recent Triaged Tickets</h3>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <div class="glass" style="padding: 0.25rem 0.75rem; border-radius: 8px; display: flex; align-items: center; gap: 0.5rem; border-color: rgba(255,255,255,0.2);">
+                            <i data-lucide="search" size="14"></i>
+                            <input type="text" id="searchInput" placeholder="Search tickets..." style="background: transparent; border: none; padding: 0.25rem; font-size: 0.8rem; width: 180px; color: white; outline: none;">
+                        </div>
+                    </div>
+                </div>
+                <div class="ticket-grid" id="ticketContainer">
+                    <!-- Tickets will be injected here -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Intelligence Hub (Wiki View) -->
+        <main class="main-content view-content" id="view-wiki" style="display: none;">
+            <header>
+                <h2>Intelligence Hub</h2>
+                <p>AI-clustered Knowledge Articles derived from resolved tickets</p>
+            </header>
+            <div id="wikiGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
+                <!-- Wiki cards injected here -->
+            </div>
+        </main>
+
+        <!-- Leaderboard View -->
+        <main class="main-content view-content" id="view-leaderboard" style="display: none;">
+            <header>
+                <h2>Agent Leaderboard</h2>
+                <p>Real-time performance ranking based on Speed, Sentiment, and Accuracy</p>
+            </header>
+            <div id="leaderboardList" class="ticket-grid" style="margin-top: 2rem;">
+                <!-- Leaderboard entries -->
+            </div>
+            
+            <header style="margin-top: 3rem;">
+                <h2>Global Scale Analytics</h2>
+                <p>Situation awareness for international support density</p>
+            </header>
+            <div class="glass" style="padding: 2rem; border-radius: 16px; margin-top: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <div>
+                        <span class="stat-label">Active Regions</span>
+                        <div style="font-size: 1.25rem; font-weight: 700;">3 Primary Hubs</div>
+                    </div>
+                    <div style="display: flex; gap: 2rem;">
+                        <div style="text-align: right;">
+                            <div class="stat-label">Americas</div>
+                            <div style="font-weight: 600; color: var(--accent-primary);">42%</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="stat-label">EMEA</div>
+                            <div style="font-weight: 600; color: var(--accent-secondary);">35%</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="stat-label">APAC</div>
+                            <div style="font-weight: 600; color: #10b981;">23%</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="globalMap" style="height: 200px; width: 100%; display: flex; align-items: center; justify-content: center;">
+                    <!-- Global Map SVG -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for New Ticket -->
+    <!-- Agent Workspace Overlay -->
+    <div class="modal-overlay" id="workspaceOverlay">
+        <div class="modal glass animate-fade-in" style="max-width: 800px; display: flex; flex-direction: column; height: 80vh; padding: 0; overflow: hidden;">
+            <div style="padding: 1.5rem 2rem; border-bottom: 1px solid var(--card-border); display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02);">
+                <div>
+                    <h3 id="workspaceTitle">Ticket Workspace</h3>
+                    <div id="workspaceSubtitle" style="font-size: 0.8rem; color: var(--text-secondary);">Customer Interaction</div>
+                </div>
+                <i data-lucide="x" id="closeWorkspace" style="cursor: pointer;"></i>
+            </div>
+            <div id="chatArea" style="flex: 1; overflow-y: auto; padding: 2rem; display: flex; flex-direction: column; gap: 1.5rem; background: rgba(0,0,0,0.1);">
+                <!-- Messages -->
+            </div>
+            <div style="padding: 1.5rem 2rem; border-top: 1px solid var(--card-border); background: var(--card-bg);">
+                <div class="stat-label" style="margin-bottom: 0.75rem;">AI Suggested Response</div>
+                <textarea id="workspaceDraft" rows="4" style="margin-bottom: 1rem;"></textarea>
+                <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+                    <button class="btn" style="background: transparent; border: 1px solid var(--card-border);" id="discardWorkspace">Discard</button>
+                    <button class="btn btn-primary" id="resolveBtn" style="display: flex; align-items: center; gap: 0.5rem;">
+                        <i data-lucide="send" size="16"></i> Send & Resolve
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+        <!-- ... -->
+    </div>
+
+    <!-- Agent Detail Side Panel -->
+    <div id="agentPanel" class="glass" style="position: fixed; top: 0; right: -400px; width: 380px; height: 100%; z-index: 1001; transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1); padding: 2rem; display: flex; flex-direction: column; gap: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 id="panelAgentName">Agent Profile</h3>
+            <i data-lucide="x" onclick="closeAgentPanel()" style="cursor: pointer;"></i>
+        </div>
+        <div id="agentRadar" style="width: 100%; height: 300px; display: flex; align-items: center; justify-content: center;">
+            <!-- Radar Chart -->
+        </div>
+        <div class="stats-grid" style="grid-template-columns: 1fr 1fr;">
+            <div class="stat-card" style="background: rgba(255,255,255,0.03); padding: 1rem;">
+                <span class="stat-label">Workload</span>
+                <span class="stat-value" id="panelWorkload" style="font-size: 1.5rem;">0</span>
+            </div>
+            <div class="stat-card" style="background: rgba(255,255,255,0.03); padding: 1rem;">
+                <span class="stat-label">User Rating</span>
+                <span class="stat-value" id="panelRating" style="font-size: 1.5rem;">4.9</span>
+            </div>
+        </div>
+        <div id="agentTickets" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem;">
+            <span class="stat-label">Currently Assigned</span>
+            <!-- Mini ticket list -->
+        </div>
+    </div>
+        <div class="modal glass animate-fade-in">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h3>Submit Support Ticket</h3>
+                <i data-lucide="x" id="closeModal" style="cursor: pointer;"></i>
+            </div>
+            <form id="ticketForm">
+                <div class="form-group">
+                    <label>Customer Email</label>
+                    <input type="email" id="email" placeholder="customer@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Issue Description</label>
+                    <textarea id="description" rows="5" placeholder="Describe the issue in detail. AI will analyze this text..." required></textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem;">
+                    <button type="button" class="btn" id="cancelBtn" style="background: transparent; border: 1px solid var(--card-border);">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Analyze & Route</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="triage.js"></script>
+    <script src="app.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
